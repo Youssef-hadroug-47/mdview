@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "codegraph": {
+      "type": "stdio",
+      "command": "codegraph",
+      "args": [
+        "serve",
+        "--mcp",
+        "--path",
+        "/home/youssefhadroug/MyCode/Projects/Java/markdown-viewer"
+      ]
+    }
+  }
+}

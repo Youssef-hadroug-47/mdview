@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-terminal-matrix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install terminal multiplexers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tmux screen ncurses-term
+          tmux -V
+          screen -v || true
+
+      - name: Build, unit tests, and terminal regression matrix
+        env:
+          # Fail (rather than skip) the real tmux/screen cases if they are missing.
+          MDVIEW_MATRIX_REQUIRE_MUX: "1"
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: ./gradlew ci --no-daemon --stacktrace
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: build/reports/tests/
+          retention-days: 7

@@ -1,0 +1,16 @@
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+*.log
+.idea/
+*.iml
+.vscode/
+bin/
+.codegraph/
+__pycache__/
+*.pyc
+.claude/settings.local.json
+.classpath
+.project
+.settings/
