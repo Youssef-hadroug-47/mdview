@@ -877,6 +877,7 @@ def main():
             ("doctor-screen-tmux", lambda: check_doctor("screen-256color", {"TMUX": "/tmp/fake,1,0"}, "auto-on", "auto-off", config_home)),
             ("doctor-kitty-in-tmux", lambda: check_doctor("tmux-256color", {"TMUX": "/tmp/fake,1,0", "KITTY_WINDOW_ID": "1"}, "auto-on", "auto-off", config_home)),
             ("doctor-kitty-in-screen", lambda: check_doctor("screen-256color", {"STY": "1.pts-0.host", "KITTY_WINDOW_ID": "1"}, "auto-on", "auto-off", config_home)),
+            ("unknown-terminfo-no-trace", lambda: check_interactive("xterm-kitty", {"KITTY_WINDOW_ID": "1", "TERMINFO": str(work / "no-terminfo"), "TERMINFO_DIRS": str(work / "no-terminfo")}, sample, config_home, [b"j"], expect=("cur:",), forbid=("WARNING", "at org.jline"))),
             ("doctor-linux", lambda: check_doctor("linux", {}, "auto-off", "auto-off", config_home)),
             ("doctor-dumb", lambda: check_doctor("dumb", {}, "auto-off", "auto-off", config_home)),
             ("dump-noninteractive", lambda: check_dump("xterm-256color", config_home)),

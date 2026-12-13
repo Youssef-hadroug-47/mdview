@@ -47,12 +47,13 @@ Keep this file updated whenever a feature lands, changes scope, or is dropped.
   - Copy status is truthful: native success says `copied via <helper>`, unknown terminals say `sent via OSC 52 (unverified)`, and unsupported terminals report the install hint.
   - Startup status and `--doctor` report missing clipboard support and unavailable OSC 66 sizing.
   - CLI help documents config format; `--doctor` reports config/theme state.
-  - `scripts/terminal_matrix.py` runs a 67-case pty capability/interaction matrix, including real tmux and GNU screen sessions (skipped locally when not installed, required in CI).
+  - `scripts/terminal_matrix.py` runs a 68-case pty capability/interaction matrix, including real tmux and GNU screen sessions (skipped locally when not installed, required in CI).
   - Legacy X10 mouse reports (older GNU screen builds) decode drag motion and modifiers, so drag selection works without SGR 1006.
   - OSC 66 heading sizing is disabled automatically inside tmux/screen, even when `KITTY_WINDOW_ID` leaks from an outer kitty.
   - `./gradlew ci` and `.github/workflows/ci.yml` run build, unit tests, installDist, and the terminal matrix.
   - README.md documents tested terminals, the capability table, and known limitations.
 - Test suite: 116 tests passing.
+- JLine terminfo warnings (e.g. `xterm-kitty` over SSH without kitty terminfo) are silenced so no stack trace reaches the screen; covered by `unknown-terminfo-no-trace`.
 - Latest verification: `./gradlew clean build installDist` passes; pty smoke, live-search preview, heading folding, cursor navigation, viewport-stable folding/search/outline, keyboard/drag/shift selection copy, mouse click/wheel, horizontal scrolling, held-arrow release behavior, resize, config, link, OSC 8 auto-detection, OSC 52, VTE clipboard helper/unavailable, and doctor checks pass. Held-arrow rendering now averages about 5 ms per frame.
 
 ## M1 Checklist
@@ -163,7 +164,7 @@ Keep this file updated whenever a feature lands, changes scope, or is dropped.
 - [x] Kitty theme palette, config, and CLI override check.
 - [x] Pty relative-link resolution and OSC 52 copy check.
 - [x] `--help` config format and `--doctor` config/theme output check.
-- [x] Terminal matrix: 67/67 pty checks passing, including real tmux/screen sessions and M2 reload/watch, including vim scroll/screen motions, Ctrl+arrow cursor movement, zoom-in/zoom-cycle no-wrap, fade default-off/options/input interrupt/resize, and invalid-background validation.
+- [x] Terminal matrix: 68/68 pty checks passing, including real tmux/screen sessions and M2 reload/watch, including vim scroll/screen motions, Ctrl+arrow cursor movement, zoom-in/zoom-cycle no-wrap, fade default-off/options/input interrupt/resize, and invalid-background validation.
 - [x] Pty cursor navigation, fold/search/outline, selection copy, mouse click, wheel, OSC 66 placeholder skipping, and resize cursor checks.
 - [x] Pty live-search preview and cancel/commit check.
 - [x] Pty heading fold/unfold and hidden-search check.
