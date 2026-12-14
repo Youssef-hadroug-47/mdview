@@ -2,22 +2,30 @@ package dev.youssef.mdview.doc;
 
 import java.util.List;
 
-public record DocLine(List<Span> prefix, List<Span> spans, boolean literal) {
+/**
+ * @param rule a thematic break ({@code ---}); the layout draws it as one row as wide as the
+ *     available width, using the style of its first span.
+ */
+public record DocLine(List<Span> prefix, List<Span> spans, boolean literal, boolean rule) {
     public DocLine {
         prefix = List.copyOf(prefix);
         spans = List.copyOf(spans);
     }
 
+    public DocLine(List<Span> prefix, List<Span> spans, boolean literal) {
+        this(prefix, spans, literal, false);
+    }
+
     public DocLine(List<Span> prefix, List<Span> spans) {
-        this(prefix, spans, false);
+        this(prefix, spans, false, false);
     }
 
     public static DocLine blank() {
-        return new DocLine(List.of(), List.of(), false);
+        return new DocLine(List.of(), List.of(), false, false);
     }
 
     public boolean isBlank() {
-        if (literal) {
+        if (literal || rule) {
             return false;
         }
         return prefix.stream().allMatch(s -> s.text().isBlank())

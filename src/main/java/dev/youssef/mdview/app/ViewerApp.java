@@ -438,22 +438,17 @@ public final class ViewerApp {
             case "G" -> moveCursorDocumentEnd();
             case "home", "0" -> moveCursorLineStart();
             case "end", "$" -> moveCursorLineEnd();
+            // Zoom only changes the reading width; soft wrap is left alone so text reflows to it.
             case "z" -> {
-                Zoom next = zoom.next();
-                boolean zoomedIn = next.ordinal() < zoom.ordinal();
-                zoom = next;
-                if (zoomedIn) {
-                    wrap = false;
-                }
+                zoom = zoom.next();
                 horizontalReset();
-                setMessage("reading width: " + zoom.id() + (zoomedIn ? "  soft wrap: off" : ""));
+                setMessage("reading width: " + zoom.id());
                 dirty = true;
             }
             case "+", "=" -> {
                 zoom = zoom.zoomIn();
-                wrap = false;
                 horizontalReset();
-                setMessage("reading width: " + zoom.id() + "  soft wrap: off");
+                setMessage("reading width: " + zoom.id());
                 dirty = true;
             }
             case "-", "_" -> {

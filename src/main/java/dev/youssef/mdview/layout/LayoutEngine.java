@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class LayoutEngine {
+    private static final int DEFAULT_RULE_WIDTH = 72;
 
     public LayoutDocument layout(MarkdownDocument document, LayoutOptions options) {
         int width = Math.max(1, options.width());
@@ -32,6 +33,10 @@ public final class LayoutEngine {
             // Unscaled H1 is drawn as a coloured pill (glamour style); pad it so the background
             // extends one cell past the text on both sides.
             boolean pill = options.headingPadding() && !options.textSizing() && headingLevel == 1;
+            if (line.rule()) {
+                lines.add(rule(line, prefix, options.width()));
+                continue;
+            }
             List<Cell> content = toCells(line.spans(), scale);
             if (line.isBlank()) {
                 lines.add(LayoutLine.empty());
@@ -70,6 +75,20 @@ public final class LayoutEngine {
             }
         }
         return new LayoutDocument(lines, width, options.wrap(), docLineStarts);
+    }
+
+    /**
+     * A thematic break is always exactly one row filling the width left after its prefix, wrap
+     * on or off. Width 0 (unbounded dump) keeps a fixed {@link #DEFAULT_RULE_WIDTH}.
+     */
+    private LayoutLine rule(DocLine line, List<Cell> prefix, int width) {
+        Style style = line.spans().isEmpty() ? Style.NORMAL : line.spans().get(0).style();
+        int ruleWidth = width > 0 ? width - widthOf(prefix) : DEFAULT_RULE_WIDTH;
+        List<Cell> cells = new ArrayList<>(prefix);
+        for (int i = 0; i < Math.max(1, ruleWidth); i++) {
+            cells.add(new Cell("─", style, 1));
+        }
+        return new LayoutLine(cells);
     }
 
     private static List<Cell> padded(List<Cell> content) {

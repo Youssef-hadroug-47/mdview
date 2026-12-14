@@ -105,7 +105,7 @@ public final class StyledDocumentBuilder {
             }
         } else if (node instanceof ThematicBreak) {
             blankBefore();
-            addLine(prefix, "─".repeat(72), base.withMarker());
+            lines.add(new DocLine(prefixSpans(prefix), List.of(new Span("─", base.withMarker())), false, true));
             blank();
         } else if (node instanceof HtmlBlock html) {
             blankBefore();
@@ -262,9 +262,11 @@ public final class StyledDocumentBuilder {
                 }
             }
             spans.add(new Span(" │", base.withMarker()));
-            addSpans(prefix, spans);
+            // Table rows are literal like code: soft-wrapping a row past the reading width would
+            // split its cells and borders across lines; wide tables scroll horizontally instead.
+            addLiteralSpans(prefix, spans);
             if (header) {
-                addLine(prefix, tableSeparator(widths), base.withDim());
+                addLiteralSpans(prefix, List.of(new Span(tableSeparator(widths), base.withDim())));
             }
         }
     }
@@ -434,6 +436,10 @@ public final class StyledDocumentBuilder {
         } else {
             spans.add(new Span(AnsiSanitizer.sanitize(text), style));
         }
+        lines.add(new DocLine(prefixSpans(prefix), spans, true));
+    }
+
+    private void addLiteralSpans(String prefix, List<Span> spans) {
         lines.add(new DocLine(prefixSpans(prefix), spans, true));
     }
 

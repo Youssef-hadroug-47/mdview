@@ -180,4 +180,49 @@ class LayoutEngineTest {
 
         assertThat(layout.lines().get(0).text()).isEqualTo("One");
     }
+
+    @Test
+    void keepsWideTableRowsOnOneLine() {
+        MarkdownDocument document = markdown.parse(
+                "| a | b |\n|---|---|\n| " + "y".repeat(40) + " | z |\n", "table");
+        LayoutDocument layout = engine.layout(document, new LayoutOptions(20, true));
+
+        assertThat(layout.lines()).hasSize(3);
+        assertThat(layout.lines().get(2).text()).startsWith("│ yyyy").endsWith("│ z │");
+    }
+
+    @Test
+    void drawsThematicBreakAsOneRowFillingTheWidth() {
+        MarkdownDocument document = markdown.parse("text\n\n---\n\nmore\n", "rule");
+        for (int width : new int[] {20, 60, 100}) {
+            for (boolean wrap : new boolean[] {true, false}) {
+                LayoutDocument layout = engine.layout(document, new LayoutOptions(width, wrap));
+                int start = layout.visualLineForDocumentLine(2);
+
+                assertThat(layout.visualLineEndForDocumentLine(2) - start).as("rows").isEqualTo(1);
+                assertThat(layout.lines().get(start).text()).isEqualTo("─".repeat(width));
+            }
+        }
+    }
+
+    @Test
+    void keepsThematicBreakInsideItsIndentAndQuote() {
+        MarkdownDocument indented = markdown.parse("### Three\n\n---\n", "indent");
+        LayoutDocument layout = engine.layout(indented, new LayoutOptions(40, true));
+        String rule = layout.lines().get(layout.visualLineForDocumentLine(2)).text();
+        assertThat(rule).isEqualTo("  " + "─".repeat(38));
+
+        MarkdownDocument quoted = markdown.parse("> before\n>\n> ---\n", "quote");
+        LayoutDocument quoteLayout = engine.layout(quoted, new LayoutOptions(40, true));
+        assertThat(quoteLayout.lines()).allSatisfy(line -> assertThat(line.width()).isLessThanOrEqualTo(40));
+        assertThat(quoteLayout.lines()).anySatisfy(line -> assertThat(line.text()).endsWith("──").hasSize(40));
+    }
+
+    @Test
+    void keepsDefaultRuleWidthForUnboundedDump() {
+        MarkdownDocument document = markdown.parse("---\n", "dump");
+        LayoutDocument layout = engine.layout(document, new LayoutOptions(0, false));
+
+        assertThat(layout.lines()).anySatisfy(line -> assertThat(line.text()).isEqualTo("─".repeat(72)));
+    }
 }
