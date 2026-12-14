@@ -269,7 +269,7 @@ public final class ViewerApp {
             if (colors != null && colors >= 8) {
                 colorSupported = true;
             }
-            theme = new Theme(colorRequested && colorSupported, themePalette);
+            theme = new Theme(colorRequested && colorSupported, themePalette, !osc66);
             if (fadeRequested && theme.color()) {
                 fadeBaseColor = FadeEffect.detectBackgroundColor(terminal, theme.palette(), background);
                 try {
@@ -1111,7 +1111,7 @@ public final class ViewerApp {
         ViewportAnchor viewportAnchor = viewportAnchor();
         rebuildView();
         if (layout != null) {
-            layout = layoutEngine.layout(viewDocument, new LayoutOptions(Math.max(1, contentWidth), wrap, osc66));
+            layout = layoutEngine.layout(viewDocument, new LayoutOptions(Math.max(1, contentWidth), wrap, osc66, !osc66));
             restoreViewport(viewportAnchor);
             if (cursorAnchor != null) {
                 restoreCursor(cursorAnchor);
@@ -1899,7 +1899,7 @@ public final class ViewerApp {
 
     private void relayout(int width, int rowsForContent) {
         CursorAnchor anchor = layout == null ? null : cursorAnchor();
-        layout = layoutEngine.layout(viewDocument, new LayoutOptions(width, wrap, osc66));
+        layout = layoutEngine.layout(viewDocument, new LayoutOptions(width, wrap, osc66, !osc66));
         contentWidth = width;
         selection = null;
         restoreCursor(anchor);
@@ -2283,7 +2283,7 @@ public final class ViewerApp {
             selection = null;
             return;
         }
-        layout = layoutEngine.layout(viewDocument, new LayoutOptions(Math.max(1, contentWidth), wrap, osc66));
+        layout = layoutEngine.layout(viewDocument, new LayoutOptions(Math.max(1, contentWidth), wrap, osc66, !osc66));
         restoreViewport(viewportAnchor);
         restoreCursor(cursorAnchor);
         topLine = normalizeTopLine(clamp(topLine, 0, maxTop()));

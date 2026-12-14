@@ -55,15 +55,25 @@ public final class Theme {
 
     private final boolean color;
     private final Palette palette;
+    private final boolean accentHeadings;
 
     public Theme(boolean color) {
         this(color, Palette.DARK);
     }
 
     public Theme(boolean color, Palette palette) {
+        this(color, palette, false);
+    }
+
+    /**
+     * @param accentHeadings set when headings cannot be scaled (no OSC 66): H1 becomes a coloured
+     *     pill (glamour style) and H2 is underlined (Rich style), so the top levels still stand out.
+     */
+    public Theme(boolean color, Palette palette, boolean accentHeadings) {
         Palette requested = palette == null ? Palette.AUTO : palette;
         this.palette = color ? requested.resolve() : Palette.MONO;
         this.color = color && this.palette != Palette.MONO;
+        this.accentHeadings = accentHeadings;
     }
 
     public Palette palette() {
@@ -100,6 +110,13 @@ public final class Theme {
             }
             if (style.heading() >= 4) {
                 result = result.faint();
+            }
+            if (accentHeadings && style.heading() == 1) {
+                result = color
+                        ? result.foreground(pillForeground()).background(headingColor(1))
+                        : result.inverse();
+            } else if (accentHeadings && style.heading() == 2) {
+                result = result.underline();
             }
         }
         if (style.quote() || style.dim()) {
@@ -141,20 +158,29 @@ public final class Theme {
     }
 
     private int headingColor(int level) {
+        // One distinct colour per level, so levels are told apart without OSC 66 sizing.
         if (palette == Palette.LIGHT) {
             return switch (level) {
                 case 1 -> AttributedStyle.BLUE;
                 case 2 -> AttributedStyle.MAGENTA;
                 case 3 -> AttributedStyle.GREEN;
-                default -> AttributedStyle.RED;
+                case 4 -> AttributedStyle.RED;
+                case 5 -> AttributedStyle.CYAN;
+                default -> AttributedStyle.BLACK;
             };
         }
         return switch (level) {
             case 1 -> AttributedStyle.CYAN;
             case 2 -> AttributedStyle.BLUE;
             case 3 -> AttributedStyle.GREEN;
-            default -> AttributedStyle.MAGENTA;
+            case 4 -> AttributedStyle.MAGENTA;
+            case 5 -> AttributedStyle.YELLOW;
+            default -> AttributedStyle.RED;
         };
+    }
+
+    private int pillForeground() {
+        return palette == Palette.LIGHT ? AttributedStyle.WHITE : AttributedStyle.BLACK;
     }
 
     private int codeColor() {

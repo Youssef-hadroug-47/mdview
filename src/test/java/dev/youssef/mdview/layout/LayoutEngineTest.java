@@ -152,4 +152,32 @@ class LayoutEngineTest {
         assertThat(layout.lines()).hasSize(1);
         assertThat(layout.lines().get(0).width()).isEqualTo(6);
     }
+
+    @Test
+    void padsUnscaledH1ForItsPill() {
+        MarkdownDocument document = markdown.parse("# One\n\n## Two\n", "pill");
+        LayoutDocument layout = engine.layout(document, new LayoutOptions(80, true, false, true));
+
+        assertThat(layout.lines().get(layout.visualLineForDocumentLine(0)).text()).isEqualTo(" One ");
+        assertThat(layout.lines().get(layout.visualLineForDocumentLine(2)).text()).isEqualTo("Two");
+    }
+
+    @Test
+    void padsEveryWrappedRowOfALongH1() {
+        MarkdownDocument document = markdown.parse("# alpha beta gamma\n", "pill");
+        LayoutDocument layout = engine.layout(document, new LayoutOptions(10, true, false, true));
+
+        assertThat(layout.lines()).allSatisfy(line -> {
+            assertThat(line.width()).isLessThanOrEqualTo(10);
+            assertThat(line.text()).startsWith(" ").endsWith(" ");
+        });
+    }
+
+    @Test
+    void doesNotPadScaledH1() {
+        MarkdownDocument document = markdown.parse("# One\n", "scaled");
+        LayoutDocument layout = engine.layout(document, new LayoutOptions(80, true, true, true));
+
+        assertThat(layout.lines().get(0).text()).isEqualTo("One");
+    }
 }

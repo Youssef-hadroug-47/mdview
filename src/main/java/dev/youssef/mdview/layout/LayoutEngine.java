@@ -29,6 +29,9 @@ public final class LayoutEngine {
                 prefix.addAll(spaces(sectionIndent));
             }
             prefix.addAll(toCells(line.prefix(), scale));
+            // Unscaled H1 is drawn as a coloured pill (glamour style); pad it so the background
+            // extends one cell past the text on both sides.
+            boolean pill = options.headingPadding() && !options.textSizing() && headingLevel == 1;
             List<Cell> content = toCells(line.spans(), scale);
             if (line.isBlank()) {
                 lines.add(LayoutLine.empty());
@@ -37,7 +40,7 @@ public final class LayoutEngine {
             boolean literal = line.literal() || (options.textSizing() && headingLevel > 0);
             if (!options.wrap() || literal) {
                 List<Cell> all = new ArrayList<>(prefix);
-                all.addAll(content);
+                all.addAll(pill ? padded(content) : content);
                 lines.add(new LayoutLine(all));
                 if (scale > 1) {
                     for (int i = 1; i < scale; i++) {
@@ -48,7 +51,7 @@ public final class LayoutEngine {
             }
 
             int prefixWidth = widthOf(prefix);
-            int available = Math.max(1, width - prefixWidth);
+            int available = Math.max(1, width - prefixWidth - (pill ? 2 : 0));
             List<List<Cell>> wrapped = wrap(content, available);
             for (int i = 0; i < wrapped.size(); i++) {
                 List<Cell> cells = new ArrayList<>();
@@ -57,7 +60,7 @@ public final class LayoutEngine {
                 } else {
                     cells.addAll(spaces(prefixWidth));
                 }
-                cells.addAll(wrapped.get(i));
+                cells.addAll(pill ? padded(wrapped.get(i)) : wrapped.get(i));
                 lines.add(new LayoutLine(cells));
             }
             if (scale > 1) {
@@ -67,6 +70,15 @@ public final class LayoutEngine {
             }
         }
         return new LayoutDocument(lines, width, options.wrap(), docLineStarts);
+    }
+
+    private static List<Cell> padded(List<Cell> content) {
+        Cell pad = new Cell(" ", Style.NORMAL.withHeading(1), 1);
+        List<Cell> cells = new ArrayList<>(content.size() + 2);
+        cells.add(pad);
+        cells.addAll(content);
+        cells.add(pad);
+        return cells;
     }
 
     private List<Cell> toCells(List<Span> spans, int scale) {

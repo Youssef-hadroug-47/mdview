@@ -52,4 +52,22 @@ class Osc66SupportTest {
         assertThat(result.enabled()).isFalse();
         assertThat(result.reason()).contains("screen");
     }
+
+    @Test
+    void disablesKittyLeakIntoNeovimTerminal() {
+        Osc66Support.Detection result = Osc66Support.detect(Map.of(
+                "TERM", "xterm-256color", "KITTY_WINDOW_ID", "3", "NVIM", "/run/user/1000/nvim.1.0"));
+
+        assertThat(result.enabled()).isFalse();
+        assertThat(result.reason()).contains("Neovim");
+    }
+
+    @Test
+    void disablesKittyLeakIntoVteTerminal() {
+        Osc66Support.Detection result = Osc66Support.detect(Map.of(
+                "TERM", "xterm-256color", "KITTY_WINDOW_ID", "3", "VTE_VERSION", "7600"));
+
+        assertThat(result.enabled()).isFalse();
+        assertThat(result.reason()).contains("VTE");
+    }
 }

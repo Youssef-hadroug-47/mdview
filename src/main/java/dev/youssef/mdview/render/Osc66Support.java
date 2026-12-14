@@ -31,6 +31,13 @@ public final class Osc66Support {
         if (!value(environment, "STY").isEmpty() || term.startsWith("screen")) {
             return unsupported("GNU screen does not pass OSC 66 text sizing through");
         }
+        // Same leak for terminals started from inside kitty: nvim's :terminal, vim's :terminal,
+        // gnome-terminal and other VTE terminals, etc. They inherit KITTY_WINDOW_ID but drop
+        // OSC 66 (and the heading text inside it), so they must win over the kitty check.
+        String nested = nestedEmulator(environment, program);
+        if (nested != null) {
+            return unsupported(nested + " does not support OSC 66 text sizing");
+        }
         if (!value(environment, "KITTY_WINDOW_ID").isEmpty()) {
             return supported("kitty environment");
         }
@@ -52,6 +59,31 @@ public final class Osc66Support {
             return unsupported("TERM=" + term + " does not support OSC 66 scale");
         }
         return unsupported("OSC 66 scale support is not advertised");
+    }
+
+    private static String nestedEmulator(Map<String, String> environment, String program) {
+        if (!value(environment, "NVIM").isEmpty() || !value(environment, "NVIM_LISTEN_ADDRESS").isEmpty()) {
+            return "Neovim :terminal";
+        }
+        if (!value(environment, "VIM_TERMINAL").isEmpty()) {
+            return "Vim :terminal";
+        }
+        if (!value(environment, "VTE_VERSION").isEmpty()) {
+            return "VTE terminal (gnome-terminal and similar)";
+        }
+        if (!value(environment, "KONSOLE_VERSION").isEmpty()) {
+            return "Konsole";
+        }
+        if (!value(environment, "WEZTERM_EXECUTABLE").isEmpty()) {
+            return "WezTerm";
+        }
+        if (!value(environment, "ALACRITTY_WINDOW_ID").isEmpty()) {
+            return "Alacritty";
+        }
+        if (!program.isEmpty() && !program.equals("kitty") && !program.equals("ghostty")) {
+            return "TERM_PROGRAM=" + program;
+        }
+        return null;
     }
 
     private static Detection supported(String reason) {
