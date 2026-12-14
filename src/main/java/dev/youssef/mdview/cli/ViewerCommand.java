@@ -5,6 +5,7 @@ import dev.youssef.mdview.app.ViewerApp;
 import dev.youssef.mdview.config.ViewerConfig;
 import dev.youssef.mdview.doc.MarkdownDocument;
 import dev.youssef.mdview.markdown.MarkdownService;
+import dev.youssef.mdview.markdown.TableStyle;
 import dev.youssef.mdview.render.Osc8Support;
 import dev.youssef.mdview.render.Osc66Support;
 import dev.youssef.mdview.render.Theme;
@@ -30,7 +31,7 @@ import picocli.CommandLine.Model.CommandSpec;
             "Run 'mdview --doctor' to inspect terminal capabilities.",
             "",
             "Config file: $XDG_CONFIG_HOME/mdview/config.properties",
-            "Keys: zoom, wrap, mouse, alt-screen, color, osc8, osc66, theme, fade, background, watch",
+            "Keys: zoom, wrap, mouse, alt-screen, color, osc8, osc66, theme, table-style, fade, background, watch",
             "Format: key=value, one per line; CLI options override config values."
         })
 public final class ViewerCommand implements Callable<Integer> {
@@ -83,6 +84,15 @@ public final class ViewerCommand implements Callable<Integer> {
     private String theme;
 
     @Option(
+            names = "--table-style",
+            paramLabel = "STYLE",
+            description = "Table border style: rounded, sharp, heavy, double, heavy-head, minimal, markdown, ascii.")
+    private String tableStyle;
+
+    @Option(names = "--preview-table-styles", description = "Print a sample table in every table style and exit.")
+    private boolean previewTableStyles;
+
+    @Option(
             names = "--fade",
             negatable = true,
             description = "Enable the launch fade-in effect (disabled by default).")
@@ -116,6 +126,23 @@ public final class ViewerCommand implements Callable<Integer> {
         }
 
         try {
+            ViewerConfig.LoadResult loadedConfig = loadConfig();
+            for (String warning : loadedConfig.warnings()) {
+                System.err.println("mdview: config: " + warning);
+            }
+            ViewerConfig viewerConfig = loadedConfig.config();
+            String tableStyleName = coalesce(tableStyle, viewerConfig.tableStyle(), TableStyle.DEFAULT.id());
+            TableStyle resolvedTableStyle = TableStyle.parse(tableStyleName);
+            if (resolvedTableStyle == null) {
+                System.err.println("mdview: invalid table style: " + tableStyleName
+                        + " (choose from " + TableStyle.names() + ")");
+                return 2;
+            }
+            if (previewTableStyles) {
+                TableStylePreview.print(resolvedTableStyle, System.out);
+                return 0;
+            }
+
             boolean interactive = Tty.isInteractive();
             if (file == null && interactive) {
                 System.err.println("mdview: missing FILE (use '-' to read stdin)");
@@ -132,18 +159,13 @@ public final class ViewerCommand implements Callable<Integer> {
             }
 
             String title = path == null ? "<stdin>" : path.getFileName().toString();
-            MarkdownDocument document = new MarkdownService().parse(markdown, title);
+            MarkdownDocument document = new MarkdownService(resolvedTableStyle).parse(markdown, title);
 
             if (dump || !interactive) {
                 DumpPrinter.print(document, effectiveDumpWidth(), System.out);
                 return 0;
             }
 
-            ViewerConfig.LoadResult loadedConfig = loadConfig();
-            for (String warning : loadedConfig.warnings()) {
-                System.err.println("mdview: config: " + warning);
-            }
-            ViewerConfig viewerConfig = loadedConfig.config();
             String resolvedZoom = coalesce(zoom, viewerConfig.zoom(), "normal");
             boolean resolvedWrap = coalesce(wrap, viewerConfig.wrap(), true);
             boolean resolvedMouse = coalesce(mouse, viewerConfig.mouse(), true);
@@ -179,7 +201,8 @@ public final class ViewerCommand implements Callable<Integer> {
                             debugInput,
                             resolvedFade,
                             resolvedBackground,
-                            resolvedWatch)
+                            resolvedWatch,
+                            resolvedTableStyle)
                     .run();
             return 0;
         } catch (IOException e) {

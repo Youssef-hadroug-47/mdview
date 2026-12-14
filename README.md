@@ -43,7 +43,12 @@ One `key = value` per line; CLI options override config values; unknown keys and
 invalid values produce a warning and are ignored.
 
 Keys: `zoom` (narrow/normal/wide/full), `wrap`, `mouse`, `alt-screen`, `color`,
-`osc8`, `osc66`, `theme` (auto/dark/light/mono), `fade`, `background`, `watch`.
+`osc8`, `osc66`, `theme` (auto/dark/light/mono), `table-style`, `fade`,
+`background`, `watch`.
+
+`table-style` (or `--table-style STYLE`) picks how tables are drawn: `rounded`
+(default), `sharp`, `heavy`, `double`, `heavy-head`, `minimal`, `markdown` or
+`ascii`. Run `mdview --preview-table-styles` to see a sample table in each.
 
 ```properties
 zoom = wide
@@ -52,6 +57,7 @@ mouse = off
 color = on
 osc8 = on
 theme = auto
+table-style = rounded
 ```
 
 ## Terminal compatibility

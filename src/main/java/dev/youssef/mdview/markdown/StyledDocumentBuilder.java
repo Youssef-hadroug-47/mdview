@@ -43,6 +43,15 @@ import org.commonmark.node.ThematicBreak;
 public final class StyledDocumentBuilder {
 
     private final List<DocLine> lines = new ArrayList<>();
+    private final TableStyle tableStyle;
+
+    public StyledDocumentBuilder() {
+        this(TableStyle.DEFAULT);
+    }
+
+    public StyledDocumentBuilder(TableStyle tableStyle) {
+        this.tableStyle = tableStyle == null ? TableStyle.DEFAULT : tableStyle;
+    }
 
     public List<DocLine> build(Node document) {
         for (Node child = document.getFirstChild(); child != null; child = child.getNext()) {
@@ -232,14 +241,19 @@ public final class StyledDocumentBuilder {
                         : List.of();
                 widths[column] = Math.max(widths[column], spanWidth(spans));
             }
-        }        for (int row = 0; row < tableCells.size(); row++) {
+        }
+        Style border = base.withMarker();
+        addTableRule(prefix, tableStyle.topRule(widths), border);
+        for (int row = 0; row < tableCells.size(); row++) {
             List<TableCell> cells = tableCells.get(row);
             List<Span> spans = new ArrayList<>();
-            spans.add(new Span("│ ", base.withMarker()));
+            if (!tableStyle.rowStart().isEmpty()) {
+                spans.add(new Span(tableStyle.rowStart(), border));
+            }
             boolean header = false;
             for (int column = 0; column < columns; column++) {
                 if (column > 0) {
-                    spans.add(new Span(" │ ", base.withMarker()));
+                    spans.add(new Span(tableStyle.rowSeparator(), border));
                 }
                 TableCell cell = column < cells.size() ? cells.get(column) : null;
                 header |= cell != null && cell.isHeader();
@@ -261,14 +275,34 @@ public final class StyledDocumentBuilder {
                     spans.add(new Span(" ".repeat(right), cellStyle));
                 }
             }
-            spans.add(new Span(" │", base.withMarker()));
+            if (!tableStyle.rowEnd().isEmpty()) {
+                spans.add(new Span(tableStyle.rowEnd(), border));
+            }
             // Table rows are literal like code: soft-wrapping a row past the reading width would
             // split its cells and borders across lines; wide tables scroll horizontally instead.
             addLiteralSpans(prefix, spans);
-            if (header) {
-                addLiteralSpans(prefix, List.of(new Span(tableSeparator(widths), base.withDim())));
+            boolean lastHeader = header
+                    && (row + 1 >= tableCells.size() || !isHeaderRow(tableCells.get(row + 1)));
+            if (lastHeader) {
+                addTableRule(prefix, tableStyle.headerRule(widths), border);
             }
         }
+        addTableRule(prefix, tableStyle.bottomRule(widths), border);
+    }
+
+    private void addTableRule(String prefix, String rule, Style style) {
+        if (rule != null) {
+            addLiteralSpans(prefix, List.of(new Span(rule, style)));
+        }
+    }
+
+    private static boolean isHeaderRow(List<TableCell> cells) {
+        for (TableCell cell : cells) {
+            if (cell.isHeader()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private List<Span> inlineSpans(Node parent, Style style) {
@@ -283,17 +317,6 @@ public final class StyledDocumentBuilder {
             width += TextWidth.of(span.text());
         }
         return width;
-    }
-
-    private String tableSeparator(int[] widths) {
-        StringBuilder line = new StringBuilder("├");
-        for (int column = 0; column < widths.length; column++) {
-            if (column > 0) {
-                line.append('┼');
-            }
-            line.append("─".repeat(Math.max(1, widths[column] + 2)));
-        }
-        return line.append('┤').toString();
     }
 
     private void collectRows(Node node, List<TableRow> rows) {

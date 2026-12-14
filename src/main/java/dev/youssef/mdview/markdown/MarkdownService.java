@@ -14,8 +14,14 @@ import org.commonmark.parser.Parser;
 
 public final class MarkdownService {
     private final Parser parser;
+    private final TableStyle tableStyle;
 
     public MarkdownService() {
+        this(TableStyle.DEFAULT);
+    }
+
+    public MarkdownService(TableStyle tableStyle) {
+        this.tableStyle = tableStyle == null ? TableStyle.DEFAULT : tableStyle;
         List<Extension> extensions = List.of(
                 AutolinkExtension.create(),
                 FootnotesExtension.create(),
@@ -25,9 +31,13 @@ public final class MarkdownService {
         this.parser = Parser.builder().extensions(extensions).build();
     }
 
+    public TableStyle tableStyle() {
+        return tableStyle;
+    }
+
     public MarkdownDocument parse(String markdown, String title) {
         Node ast = parser.parse(markdown);
-        List<DocLine> lines = new StyledDocumentBuilder().build(ast);
+        List<DocLine> lines = new StyledDocumentBuilder(tableStyle).build(ast);
         return new MarkdownDocument(title, markdown, lines);
     }
 }

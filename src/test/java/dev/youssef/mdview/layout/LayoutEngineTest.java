@@ -187,8 +187,8 @@ class LayoutEngineTest {
                 "| a | b |\n|---|---|\n| " + "y".repeat(40) + " | z |\n", "table");
         LayoutDocument layout = engine.layout(document, new LayoutOptions(20, true));
 
-        assertThat(layout.lines()).hasSize(3);
-        assertThat(layout.lines().get(2).text()).startsWith("│ yyyy").endsWith("│ z │");
+        assertThat(layout.lines()).hasSize(5);
+        assertThat(layout.lines().get(3).text()).startsWith("│ yyyy").endsWith("│ z │");
     }
 
     @Test

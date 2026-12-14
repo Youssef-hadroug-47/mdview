@@ -1,5 +1,6 @@
 package dev.youssef.mdview.config;
 
+import dev.youssef.mdview.markdown.TableStyle;
 import dev.youssef.mdview.render.Theme;
 import java.io.IOException;
 import java.io.Reader;
@@ -22,6 +23,7 @@ public record ViewerConfig(
         Boolean osc8,
         Boolean osc66,
         String theme,
+        String tableStyle,
         Boolean fade,
         String background,
         Boolean watch) {
@@ -32,7 +34,7 @@ public record ViewerConfig(
     }
 
     private static final ViewerConfig EMPTY =
-            new ViewerConfig(null, null, null, null, null, null, null, null, null, null, null);
+            new ViewerConfig(null, null, null, null, null, null, null, null, null, null, null, null);
     private static final LoadResult EMPTY_RESULT = new LoadResult(EMPTY, List.of());
     private static final Set<String> KEYS = Set.of(
             "zoom",
@@ -43,6 +45,7 @@ public record ViewerConfig(
             "osc8",
             "osc66",
             "theme",
+            "table-style",
             "fade",
             "background",
             "watch");
@@ -91,6 +94,7 @@ public record ViewerConfig(
                 bool("osc8", properties.getProperty("osc8"), warnings),
                 bool("osc66", properties.getProperty("osc66"), warnings),
                 theme(properties.getProperty("theme"), warnings),
+                tableStyle(properties.getProperty("table-style"), warnings),
                 bool("fade", properties.getProperty("fade"), warnings),
                 background(properties.getProperty("background"), warnings),
                 bool("watch", properties.getProperty("watch"), warnings));
@@ -122,6 +126,19 @@ public record ViewerConfig(
             warnings.add("invalid value for theme: " + printable(value));
         }
         return theme;
+    }
+
+    private static String tableStyle(String value, List<String> warnings) {
+        if (value == null) {
+            return null;
+        }
+        TableStyle style = TableStyle.parse(value);
+        if (style == null) {
+            warnings.add("invalid value for table-style: " + printable(value)
+                    + " (choose from " + TableStyle.names() + ")");
+            return null;
+        }
+        return style.id();
     }
 
     private static String themeName(String value) {

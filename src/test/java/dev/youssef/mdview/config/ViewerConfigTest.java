@@ -23,6 +23,7 @@ class ViewerConfigTest {
                 osc8 = off
                 osc66 = off
                 theme = LIGHT
+                table-style = Heavy_Head
                 fade = yes
                 """);
 
@@ -38,6 +39,7 @@ class ViewerConfigTest {
         assertThat(config.osc8()).isFalse();
         assertThat(config.osc66()).isFalse();
         assertThat(config.theme()).isEqualTo("light");
+        assertThat(config.tableStyle()).isEqualTo("heavy-head");
         assertThat(config.fade()).isTrue();
     }
 
@@ -112,5 +114,17 @@ class ViewerConfigTest {
         ViewerConfig.LoadResult result = ViewerConfig.loadDetailed(invalid);
         assertThat(result.config().watch()).isNull();
         assertThat(result.warnings()).containsExactly("invalid value for watch: sometimes");
+    }
+
+    @Test
+    void warnsAboutUnknownTableStyle() throws Exception {
+        Path path = tempDir.resolve("config.properties");
+        Files.writeString(path, "table-style = fancy\n");
+
+        ViewerConfig.LoadResult result = ViewerConfig.loadDetailed(path);
+
+        assertThat(result.config().tableStyle()).isNull();
+        assertThat(result.warnings()).singleElement().asString()
+                .contains("table-style").contains("fancy").contains("rounded");
     }
 }

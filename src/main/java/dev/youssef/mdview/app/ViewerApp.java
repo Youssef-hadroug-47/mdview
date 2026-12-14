@@ -9,6 +9,7 @@ import dev.youssef.mdview.input.InputDecoder;
 import dev.youssef.mdview.input.InputEvent;
 import dev.youssef.mdview.input.Selection;
 import dev.youssef.mdview.markdown.MarkdownService;
+import dev.youssef.mdview.markdown.TableStyle;
 import dev.youssef.mdview.layout.Cell;
 import dev.youssef.mdview.layout.LayoutDocument;
 import dev.youssef.mdview.layout.LayoutEngine;
@@ -106,6 +107,7 @@ public final class ViewerApp {
     private final boolean colorRequested;
     private final boolean osc8;
     private final boolean osc66;
+    private final TableStyle tableStyle;
     private final Theme.Palette themePalette;
     private final Path debugInputPath;
 
@@ -213,7 +215,8 @@ public final class ViewerApp {
                 debugInputPath,
                 false,
                 "auto",
-                false);
+                false,
+                TableStyle.DEFAULT);
     }
 
     public ViewerApp(
@@ -230,8 +233,10 @@ public final class ViewerApp {
             Path debugInputPath,
             boolean fade,
             String background,
-            boolean watch) {
+            boolean watch,
+            TableStyle tableStyle) {
         this.document = document;
+        this.tableStyle = tableStyle == null ? TableStyle.DEFAULT : tableStyle;
         this.headings = document.headings();
         this.viewDocument = document;
         this.visibleHeadings = headings;
@@ -2237,7 +2242,7 @@ public final class ViewerApp {
             }
             return;
         }
-        applyDocument(new MarkdownService().parse(markdown, document.title()));
+        applyDocument(new MarkdownService(tableStyle).parse(markdown, document.title()));
         setMessage(automatic ? "reloaded: file changed on disk" : "reloaded");
     }
 
