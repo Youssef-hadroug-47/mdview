@@ -24,4 +24,37 @@ class TextWidthTest {
         assertThat(TextWidth.truncate("a" + family + "b", 3)).isEqualTo("a" + family);
         assertThat(TextWidth.truncate(family, 1)).isEmpty();
     }
+
+    @Test
+    void countsEmojiPresentationSymbolsAsTwoColumns() {
+        assertThat(TextWidth.of("✅")).isEqualTo(2);
+        assertThat(TextWidth.of("⭐")).isEqualTo(2);
+        assertThat(TextWidth.of("⚡")).isEqualTo(2);
+        assertThat(TextWidth.of("❌")).isEqualTo(2);
+        assertThat(TextWidth.of("⌛")).isEqualTo(2);
+    }
+
+    @Test
+    void followsVariationSelectors() {
+        assertThat(TextWidth.of("❤")).isEqualTo(1);
+        assertThat(TextWidth.of("❤\uFE0F")).isEqualTo(2);
+        assertThat(TextWidth.of("⚠\uFE0F")).isEqualTo(2);
+        assertThat(TextWidth.of("☔\uFE0E")).isEqualTo(1);
+        assertThat(TextWidth.of("1\uFE0F\u20E3")).isEqualTo(2);
+    }
+
+    @Test
+    void keepsTextSymbolsAndBoxDrawingNarrow() {
+        assertThat(TextWidth.of("─│╭┼")).isEqualTo(4);
+        assertThat(TextWidth.of("•→✓★")).isEqualTo(4);
+        assertThat(TextWidth.of("\uD83C\uDF21")).isEqualTo(1); // thermometer, text presentation
+    }
+
+    @Test
+    void countsCjkAndFullwidthAsTwoColumns() {
+        assertThat(TextWidth.of("日本語")).isEqualTo(6);
+        assertThat(TextWidth.of("한국")).isEqualTo(4);
+        assertThat(TextWidth.of("ＡＢ")).isEqualTo(4);
+        assertThat(TextWidth.of("\u1100\u1161\u11A8")).isEqualTo(2); // conjoining jamo syllable
+    }
 }

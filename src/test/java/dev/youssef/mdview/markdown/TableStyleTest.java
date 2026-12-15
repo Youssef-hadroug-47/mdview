@@ -39,6 +39,23 @@ class TableStyleTest {
     }
 
     @Test
+    void wideCharactersKeepTheColumnsAligned() {
+        String table = "| Status | Item |\n| --- | --- |\n| ✅ | 日本 |\n| ❤️ | ok |\n| ⭐⚡ | 🇫🇷 |\n";
+        List<String> lines = new MarkdownService(TableStyle.ROUNDED).parse(table, "table").lines().stream()
+                .map(DocLine::text)
+                .filter(text -> !text.isBlank())
+                .toList();
+        assertThat(lines).containsExactly(
+                "╭────────┬──────╮",
+                "│ Status │ Item │",
+                "├────────┼──────┤",
+                "│ ✅     │ 日本 │",
+                "│ ❤️     │ ok   │",
+                "│ ⭐⚡   │ 🇫🇷   │",
+                "╰────────┴──────╯");
+    }
+
+    @Test
     void minimalDropsTheOuterFrame() {
         assertThat(render(TableStyle.MINIMAL)).containsExactly(
                 "Name   │ Qty",

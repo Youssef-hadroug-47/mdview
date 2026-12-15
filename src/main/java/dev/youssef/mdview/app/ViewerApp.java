@@ -1619,6 +1619,16 @@ public final class ViewerApp {
             if (column >= limit || end > limit) {
                 break;
             }
+            if (column < leftColumn) {
+                // A wide glyph cut by the left edge can't be half drawn: blank its visible part
+                // so the cells after it stay in their columns.
+                int visible = end - leftColumn;
+                sb.style(AttributedStyle.DEFAULT).append(" ".repeat(visible));
+                charPosition += visible;
+                used += visible;
+                column = end;
+                continue;
+            }
             AttributedStyle style = theme.style(cell.style());
             if (selectionIntersects(absoluteLine, column, end)) {
                 style = theme.selection(style);
